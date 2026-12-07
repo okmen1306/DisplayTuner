@@ -20,12 +20,14 @@ enum SidebarItem: Hashable, Identifiable {
     case automation
     case notifications
     case settings
+    case finder
+    case disk
 
     var id: Self { self }
 
     static let primary: [SidebarItem] = [.display, .mouse, .devices]
     static let deviceChildren: [SidebarItem] = [.headset, .earbuds, .mouseDevice, .keyboard]
-    static let secondary: [SidebarItem] = [.automation, .notifications, .settings]
+    static let secondary: [SidebarItem] = [.disk, .finder, .automation, .notifications, .settings]
 
     var title: LocalizedStringKey {
         switch self {
@@ -39,6 +41,8 @@ enum SidebarItem: Hashable, Identifiable {
         case .automation: "Otomasyon"
         case .notifications: "Bildirimler"
         case .settings: "Ayarlar"
+        case .finder: "Finder"
+        case .disk: "Disk"
         }
     }
 
@@ -54,6 +58,8 @@ enum SidebarItem: Hashable, Identifiable {
         case .automation: "gearshape.2.fill"
         case .notifications: "bell.badge.fill"
         case .settings: "gearshape.fill"
+        case .finder: "folder.fill"
+        case .disk: "internaldrive.fill"
         }
     }
 
@@ -67,6 +73,8 @@ enum SidebarItem: Hashable, Identifiable {
         case .automation: .purple
         case .notifications: .red
         case .settings: .gray
+        case .finder: .blue
+        case .disk: .indigo
         }
     }
 
@@ -76,7 +84,7 @@ enum SidebarItem: Hashable, Identifiable {
         case .display: 5
         case .mouse: 4
         case .devices, .headset, .mouseDevice, .keyboard, .notifications, .earbuds: 2
-        case .automation, .settings: 6
+        case .automation, .settings, .finder, .disk: 6
         }
     }
 }

@@ -41,10 +41,21 @@ struct DisplayModeControls: View {
                 if let note {
                     Text(note).font(.caption).foregroundStyle(.secondary)
                 }
-                Toggle("Ana ekran", isOn: Binding(get: { isMain }, set: { on in
-                    if let target { ArrangementService.setMain(target, on: on) }
-                    reload()
-                }))
+                // D-166: görünür düğme (eskiden küçük bir anahtardı, gözden kaçıyordu).
+                LabeledContent("Ana ekran") {
+                    if isMain {
+                        Label("Bu ekran ana ekran", systemImage: "star.fill")
+                            .foregroundStyle(.yellow)
+                    } else {
+                        Button {
+                            if let target { ArrangementService.setMain(target, on: true) }
+                            Task { try? await Task.sleep(for: .milliseconds(800)); reload() }
+                        } label: {
+                            Label("Ana Ekran Yap", systemImage: "star")
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                }
             }
         }
         .onAppear(perform: reload)

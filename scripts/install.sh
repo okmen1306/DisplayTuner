@@ -15,7 +15,10 @@ rsync -a --delete "$BUILD_DIR/Build/Products/Release/DisplayTuner.app/" /Applica
 # D-141: Yerel imza sertifikası varsa onunla imzala; böylece macOS izinleri güncellemelerde korunur.
 IDENTITY="DisplayTuner Local Signing"
 if security find-certificate -c "$IDENTITY" >/dev/null 2>&1; then
-  codesign --force --deep --sign "$IDENTITY" /Applications/DisplayTuner.app && echo "İmzalandı: $IDENTITY"
+  # D-165: Finder eklentisi kendi yetkileriyle (sandbox) imzalanmalı; --deep yetkileri silerdi.
+  APPEX=/Applications/DisplayTuner.app/Contents/PlugIns/DisplayTunerFinder.appex
+  [ -d "$APPEX" ] && codesign --force --sign "$IDENTITY" --entitlements Config/FinderExtension.entitlements "$APPEX"
+  codesign --force --sign "$IDENTITY" /Applications/DisplayTuner.app && echo "İmzalandı: $IDENTITY"
 else
   echo "Uyarı: '$IDENTITY' sertifikası yok; ad-hoc imza (izinler her güncellemede sıfırlanır)."
 fi
@@ -24,6 +27,8 @@ LSR=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.
 touch "$BUILD_DIR/.metadata_never_index"
 for app in "$BUILD_DIR"/Build/Products/*/DisplayTuner.app; do "$LSR" -u "$app" 2>/dev/null || true; done
 "$LSR" -f /Applications/DisplayTuner.app
+# Finder eklentisini sisteme tanıt (açıp kapamak uygulamadaki Finder sayfasından).
+pluginkit -a /Applications/DisplayTuner.app/Contents/PlugIns/DisplayTunerFinder.appex 2>/dev/null || true
 
 open /Applications/DisplayTuner.app
 echo "Kuruldu: /Applications/DisplayTuner.app"

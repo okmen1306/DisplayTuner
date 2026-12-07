@@ -38,7 +38,10 @@ struct QuickPopoverView: View {
                                 .foregroundStyle(.secondary)
                         }
                         ForEach(visibleRows) { row in
-                            BrightnessRow(row: row, title: layout.name(row.key)) { brightness.set(row.id, to: $0) }
+                            BrightnessRow(row: row, title: layout.name(row.key), isMain: brightness.mainKey == row.key,
+                                          onMakeMain: brightness.rows.count > 1 ? { brightness.makeMain(row) } : nil) {
+                                brightness.set(row.id, to: $0)
+                            }
                         }
                     }
                 }

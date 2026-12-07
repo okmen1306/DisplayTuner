@@ -61,6 +61,11 @@ DisplayTuner; BetterDisplay, LinearMouse, Razer Synapse, ASUS Armoury Crate ve k
 ### Klavye (PUSAT K3 Pro)
 - Profiller, ışık efekti, parlaklık, hız ve yön
 
+### Disk ve Finder
+- **Disk sayfası**: neyin ne kadar yer kapladığını DaisyDisk tarzı halka grafikle gör; öğeleri Finder'da göster ya da Çöp Kutusu'na taşı
+- Finder düzeltmeleri: simgeleri otomatik diz (silince boşluk kalmaz), liste görünümünde klasör boyutları, durum ve yol çubuğu
+- Finder sağ tık menüsünde **"Yeni Metin Belgesi"**
+
 ### Diğer
 - iPhone tarzı HUD, bildirim ve kritik düşük pil uyarısı; uyarı seviyelerini sen seçersin
 - Dock otomasyonu: dock takılınca renk düzeltilir, pil bilgisi yenilenir

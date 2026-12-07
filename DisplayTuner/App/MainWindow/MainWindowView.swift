@@ -67,6 +67,8 @@ struct MainWindowView: View {
         case .notifications: NotificationsPage(services: services)
         case .automation: AutomationPage(services: services)
         case .settings: SettingsPage()
+        case .disk: DiskPage(model: services.disk)
+        case .finder: FinderPage(tweaks: services.finderTweaks, newFile: services.newFile)
         case .earbuds: EarbudsPage(eq: services.systemEQ)
         default: placeholder(for: item)
         }

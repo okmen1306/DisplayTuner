@@ -49,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         services.mouseButtons.startIfEnabled()
         services.eyeComfort.start()
         services.systemEQ.start()
+        services.newFile.start()
         services.bluetoothBattery.start { [services] in
             let output = services.systemEQ.output
             return (output?.isBluetooth == true, output?.name)
@@ -73,12 +74,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let name = UserDefaults.standard.string(forKey: "DTOpenPage") ?? ""
         let pages: [String: SidebarItem] = [
             "display": .display, "mouse": .mouse, "devices": .devices, "headset": .headset,
-            "mouseDevice": .mouseDevice, "keyboard": .keyboard, "automation": .automation, "notifications": .notifications, "settings": .settings, "earbuds": .earbuds,
+            "mouseDevice": .mouseDevice, "keyboard": .keyboard, "automation": .automation, "notifications": .notifications, "settings": .settings, "earbuds": .earbuds, "finder": .finder, "disk": .disk,
         ]
         if let item = pages[name] { mainWindow.show(item) }
+        if let path = UserDefaults.standard.string(forKey: "DTDiskScan") { services.disk.scan(URL(fileURLWithPath: path)) }
         if let path = UserDefaults.standard.string(forKey: "DTSnapshot") {
             Task { @MainActor in
-                try? await Task.sleep(for: .seconds(6))
+                try? await Task.sleep(for: .seconds(Double(UserDefaults.standard.integer(forKey: "DTSnapshotDelay").clamped(6...60))))
                 mainWindow.snapshot(to: path)
             }
         }
@@ -89,4 +91,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         mainWindow.show()
         return true
     }
+}
+
+private extension Int {
+    func clamped(_ r: ClosedRange<Int>) -> Int { Swift.min(Swift.max(self == 0 ? r.lowerBound : self, r.lowerBound), r.upperBound) }
 }

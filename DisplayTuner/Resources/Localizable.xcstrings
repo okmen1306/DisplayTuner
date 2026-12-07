@@ -97,12 +97,44 @@
         }
       }
     },
+    "%@ (%@) Çöp Kutusu'na taşınacak. Çöp Kutusu'nu boşaltana kadar geri alabilirsin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@) will be moved to the Trash. You can restore it until you empty the Trash."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (%2$@) Çöp Kutusu'na taşınacak. Çöp Kutusu'nu boşaltana kadar geri alabilirsin."
+          }
+        }
+      }
+    },
     "%@ ayarlarını aç" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open %@ settings"
+          }
+        }
+      }
+    },
+    "%@ kullanılıyor · %@ boş" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ used · %2$@ free"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ kullanılıyor · %2$@ boş"
           }
         }
       }
@@ -304,6 +336,16 @@
         }
       }
     },
+    "%lld klasörün eski görünüm ayarı sıfırlandı." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset the old view settings of %lld folders."
+          }
+        }
+      }
+    },
     "+%lld" : {
       "localizations" : {
         "en" : {
@@ -364,6 +406,16 @@
         }
       }
     },
+    "Açıkken bir dosyayı silince diğerleri kayar, boşluk kalmaz. Daha önce açtığın klasörler kendi ayarını saklar; \"Var olan klasörlere de uygula\" bu eski ayarları sıfırlar (dosyalarına dokunulmaz)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, deleting a file makes the others slide over, so no gap is left. Folders you opened before keep their own setting; \"Apply to existing folders too\" resets those old settings (your files are not touched)."
+          }
+        }
+      }
+    },
     "Açıkken monitör her bağlandığında RGB Full'a alınır ve aktif profil (%@) uygulanır." : {
       "localizations" : {
         "en" : {
@@ -390,6 +442,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name"
+          }
+        }
+      }
+    },
+    "Ada göre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By name"
+          }
+        }
+      }
+    },
+    "Adsız" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untitled"
           }
         }
       }
@@ -430,6 +502,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Main display"
+          }
+        }
+      }
+    },
+    "Ana Ekran Yap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make Main Display"
           }
         }
       }
@@ -655,6 +737,16 @@
         }
       }
     },
+    "Bir klasörde boş alana ya da bir dosyaya sağ tıkla → \"Yeni Metin Belgesi\". Dosya oluşturulur ve Finder'da seçilir. Açınca Finder bir kez yeniden başlar." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-click empty space in a folder or a file → \"New Text Document\". The file is created and selected in Finder. Turning this on restarts Finder once."
+          }
+        }
+      }
+    },
     "Bir yan tuşa bas: çizimde yanar, hangisi olduğunu görürsün." : {
       "localizations" : {
         "en" : {
@@ -706,12 +798,42 @@
         }
       }
     },
+    "Boyut ve bilgi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size and info"
+          }
+        }
+      }
+    },
+    "Boyuta göre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By size"
+          }
+        }
+      }
+    },
     "Bu ayarlar ekranın üstünde saydam bir katmanla uygulanır; hepsi varsayılandayken katman kapalıdır." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "These settings are applied with a transparent overlay on top of the screen; the overlay is off while all of them are at their defaults."
+          }
+        }
+      }
+    },
+    "Bu ekran ana ekran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is the main display"
           }
         }
       }
@@ -782,6 +904,46 @@
         }
       }
     },
+    "Çift tık: klasöre gir · Sağ tık: Finder'da göster / Çöp Kutusu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-click: open folder · Right-click: show in Finder / Trash"
+          }
+        }
+      }
+    },
+    "Çöp Kutusu'na Taşı" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash"
+          }
+        }
+      }
+    },
+    "Çöp Kutusu'na Taşı…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash…"
+          }
+        }
+      }
+    },
+    "Çöp Kutusu'na taşınsın mı?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash?"
+          }
+        }
+      }
+    },
     "Çözünürlük" : {
       "localizations" : {
         "en" : {
@@ -812,12 +974,32 @@
         }
       }
     },
+    "Değişikliklerin görünmesi için Finder yeniden başlamalı." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder needs to restart to show the changes."
+          }
+        }
+      }
+    },
     "Değiştirildi" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modified"
+          }
+        }
+      }
+    },
+    "Değiştirilme tarihine göre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By date modified"
           }
         }
       }
@@ -838,6 +1020,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deep sub-bass and air; mids sit back."
+          }
+        }
+      }
+    },
+    "Diğer (%lld öğe)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other (%lld items)"
           }
         }
       }
@@ -878,6 +1070,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The app restarts when the language changes."
+          }
+        }
+      }
+    },
+    "Disk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disk"
           }
         }
       }
@@ -938,6 +1140,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fill color"
+          }
+        }
+      }
+    },
+    "dolu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "full"
           }
         }
       }
@@ -1022,6 +1234,16 @@
         }
       }
     },
+    "Durum çubuğu (boş alan)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status bar (free space)"
+          }
+        }
+      }
+    },
     "Düşük Pil" : {
       "localizations" : {
         "en" : {
@@ -1048,6 +1270,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effect"
+          }
+        }
+      }
+    },
+    "Eklenme tarihine göre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By date added"
           }
         }
       }
@@ -1182,6 +1414,26 @@
         }
       }
     },
+    "Ev klasöründeki klasörlerin kendi görünüm ayarları (.DS_Store) silinir; böylece yeni dizme ayarı her yerde geçerli olur. Dosyalarına dokunulmaz, ama klasörlerdeki elle yaptığın simge yerleşimleri ve pencere boyutları sıfırlanır." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The per-folder view settings (.DS_Store) in your home folder are deleted so the new arrangement applies everywhere. Your files are not touched, but manual icon positions and window sizes in folders are reset."
+          }
+        }
+      }
+    },
+    "Ev Klasörünü Tara" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan Home Folder"
+          }
+        }
+      }
+    },
     "Film" : {
       "localizations" : {
         "en" : {
@@ -1198,6 +1450,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Movies & Voice"
+          }
+        }
+      }
+    },
+    "Finder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finder"
+          }
+        }
+      }
+    },
+    "Finder'da Göster" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Finder"
+          }
+        }
+      }
+    },
+    "Finder'ı Yeniden Başlat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart Finder"
           }
         }
       }
@@ -1553,6 +1835,16 @@
         }
       }
     },
+    "Izgaraya hizala" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snap to grid"
+          }
+        }
+      }
+    },
     "İzin gerekli" : {
       "localizations" : {
         "en" : {
@@ -1609,6 +1901,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Off"
+          }
+        }
+      }
+    },
+    "Kapalı (boşluk kalır)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off (gaps remain)"
           }
         }
       }
@@ -1743,6 +2045,26 @@
         }
       }
     },
+    "Klasör boyutlarını hesapla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculate folder sizes"
+          }
+        }
+      }
+    },
+    "Klasör Seç…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Folder…"
+          }
+        }
+      }
+    },
     "Klavyeye erişmek için Giriş İzleme izni gerekiyor." : {
       "localizations" : {
         "en" : {
@@ -1843,6 +2165,16 @@
         }
       }
     },
+    "Liste görünümünde \"Boyut\" sütununda klasörlerin kaç GB olduğu görünür. Ayrıntılı ve grafikli görünüm için Disk sayfasına bak." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder sizes appear in the \"Size\" column of list view. For a detailed, graphical view, see the Disk page."
+          }
+        }
+      }
+    },
     "Logo" : {
       "localizations" : {
         "en" : {
@@ -1869,6 +2201,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS mouse settings"
+          }
+        }
+      }
+    },
+    "macOS, Masaüstü / Belgeler / İndirilenler gibi klasörler için ilk taramada bir kez izin isteyebilir. Tüm diski sormadan taramak için DisplayTuner'a Tam Disk Erişimi verebilirsin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS may ask once for folders like Desktop, Documents and Downloads on the first scan. To scan the whole disk without being asked, give DisplayTuner Full Disk Access."
           }
         }
       }
@@ -2090,6 +2432,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Breathing"
+          }
+        }
+      }
+    },
+    "Nerede ne kadar yer kaplandığını görmek için bir tarama başlat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a scan to see what is taking up space."
           }
         }
       }
@@ -2575,6 +2927,26 @@
         }
       }
     },
+    "Sağ tık menüsü" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-click menu"
+          }
+        }
+      }
+    },
+    "Sağ tıkta \"Yeni Metin Belgesi\"" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"New Text Document\" on right-click"
+          }
+        }
+      }
+    },
     "Sağdan sola" : {
       "localizations" : {
         "en" : {
@@ -2681,6 +3053,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        }
+      }
+    },
+    "Simgeler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icons"
+          }
+        }
+      }
+    },
+    "Simgeleri otomatik diz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep icons arranged"
           }
         }
       }
@@ -2825,12 +3217,38 @@
         }
       }
     },
+    "Tam Disk Erişimi Ayarlarını Aç" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Full Disk Access Settings"
+          }
+        }
+      }
+    },
     "Tamam" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "Taranıyor… %@ dosya · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanning… %1$@ files · %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Taranıyor… %1$@ dosya · %2$@"
           }
         }
       }
@@ -2915,6 +3333,16 @@
         }
       }
     },
+    "Toplam %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total %@"
+          }
+        }
+      }
+    },
     "Trackpad doğal kaydırmada kalır; sadece mouse tekerleği ters döner." : {
       "localizations" : {
         "en" : {
@@ -2925,12 +3353,42 @@
         }
       }
     },
+    "Tüm Disk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entire Disk"
+          }
+        }
+      }
+    },
+    "Türe göre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By kind"
+          }
+        }
+      }
+    },
     "Tuş atamalarını kullan" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use button assignments"
+          }
+        }
+      }
+    },
+    "Uygula" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply"
           }
         }
       }
@@ -2972,6 +3430,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distant Sounds"
+          }
+        }
+      }
+    },
+    "Var olan klasörlere de uygula…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply to existing folders too…"
+          }
+        }
+      }
+    },
+    "Var olan klasörlere uygulansın mı?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply to existing folders?"
           }
         }
       }
@@ -3022,6 +3500,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "ve %lld öğe daha" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "and %lld more items"
           }
         }
       }
@@ -3175,6 +3663,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Green gain"
+          }
+        }
+      }
+    },
+    "Yol çubuğu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path bar"
           }
         }
       }

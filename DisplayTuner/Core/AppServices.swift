@@ -23,6 +23,9 @@ final class AppServices {
     let eyeComfort: EyeComfort
     let systemEQ = SystemEQ()
     let bluetoothBattery = BluetoothBattery()
+    let finderTweaks = FinderTweaks()
+    let newFile = NewFileService()
+    let disk = DiskModel()
 
     init(devices: DeviceRegistry, batteries: BatteryMonitor, notifier: Notifier, profiles: ProfileStore) {
         self.devices = devices

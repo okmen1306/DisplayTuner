@@ -7,6 +7,7 @@
 //
 
 import AppKit
+import CoreGraphics
 import SwiftUI
 
 /// Popover'daki parlaklık modeli. Harici ekran DDC, dahili ekran DisplayServices.
@@ -21,6 +22,7 @@ final class BrightnessModel {
         var maximum: Int
         /// PopoverLayout anahtarı (D-161).
         var key: String { id == .builtin ? "builtin" : "monitor" }
+        @MainActor var displayID: CGDirectDisplayID? { id == .builtin ? BuiltinBrightness.displayID : ProfileStore.monitorDisplayID }
     }
 
     private(set) var rows: [Row] = []
@@ -65,6 +67,16 @@ final class BrightnessModel {
             result.append(Row(id: .external, name: "PR27R165QC", value: value, maximum: maximum))
         }
         rows = result
+        mainKey = result.first { $0.displayID.map(ArrangementService.isMain) ?? false }?.key
+    }
+
+    /// Ana ekranın anahtarı (yıldız için).
+    private(set) var mainKey: String?
+
+    func makeMain(_ row: Row) {
+        guard let id = row.displayID else { return }
+        ArrangementService.setMain(id, on: true)
+        mainKey = row.key
     }
 
     func set(_ kind: Row.Kind, to value: Double) {
@@ -89,12 +101,27 @@ final class BrightnessModel {
 struct BrightnessRow: View {
     let row: BrightnessModel.Row
     var title: String? = nil
+    var isMain = false
+    var onMakeMain: (() -> Void)? = nil
     let onChange: (Double) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
-            Text(title ?? row.name)
-                .font(.subheadline.weight(.semibold))
+            HStack(spacing: 6) {
+                Text(title ?? row.name)
+                    .font(.subheadline.weight(.semibold))
+                Spacer()
+                // D-166: ana ekran yıldızı; boşsa tıklayınca bu ekran ana ekran olur.
+                if let onMakeMain {
+                    Button(action: onMakeMain) {
+                        Image(systemName: isMain ? "star.fill" : "star")
+                            .foregroundStyle(isMain ? Color.yellow : Color.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isMain)
+                    .help(isMain ? String(localized: "Ana ekran") : String(localized: "Ana Ekran Yap"))
+                }
+            }
             HStack(spacing: Theme.Spacing.s) {
                 Image(systemName: "sun.min.fill").foregroundStyle(.secondary)
                 Slider(value: Binding(get: { row.value }, set: onChange), in: 0...1)

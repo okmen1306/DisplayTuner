@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		D7000000000000000000B013 /* DisplayTunerFinder.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D7000000000000000000B003 /* DisplayTunerFinder.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		D7000000000000000000A001 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -14,11 +18,33 @@
 			remoteGlobalIDString = D7000000000000000000C001;
 			remoteInfo = DisplayTuner;
 		};
+		D7000000000000000000A003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D7000000000000000000F001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D7000000000000000000C003;
+			remoteInfo = DisplayTunerFinder;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		D7000000000000000000D013 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D7000000000000000000B013 /* DisplayTunerFinder.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		D7000000000000000000B001 /* DisplayTuner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DisplayTuner.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D7000000000000000000B002 /* DisplayTunerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DisplayTunerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D7000000000000000000B003 /* DisplayTunerFinder.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DisplayTunerFinder.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -30,6 +56,11 @@
 		D7000000000000000000E002 /* DisplayTunerTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = DisplayTunerTests;
+			sourceTree = "<group>";
+		};
+		D7000000000000000000E004 /* DisplayTunerFinder */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = DisplayTunerFinder;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -49,6 +80,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D7000000000000000000D031 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -57,6 +95,7 @@
 			children = (
 				D7000000000000000000E001 /* DisplayTuner */,
 				D7000000000000000000E002 /* DisplayTunerTests */,
+				D7000000000000000000E004 /* DisplayTunerFinder */,
 				D7000000000000000000E003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -66,6 +105,7 @@
 			children = (
 				D7000000000000000000B001 /* DisplayTuner.app */,
 				D7000000000000000000B002 /* DisplayTunerTests.xctest */,
+				D7000000000000000000B003 /* DisplayTunerFinder.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -80,10 +120,12 @@
 				D7000000000000000000D010 /* Sources */,
 				D7000000000000000000D011 /* Frameworks */,
 				D7000000000000000000D012 /* Resources */,
+				D7000000000000000000D013 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				D7000000000000000000A004 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				D7000000000000000000E001 /* DisplayTuner */,
@@ -118,6 +160,28 @@
 			productReference = D7000000000000000000B002 /* DisplayTunerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		D7000000000000000000C003 /* DisplayTunerFinder */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D70000000000000000009031 /* Build configuration list for PBXNativeTarget "DisplayTunerFinder" */;
+			buildPhases = (
+				D7000000000000000000D030 /* Sources */,
+				D7000000000000000000D031 /* Frameworks */,
+				D7000000000000000000D032 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				D7000000000000000000E004 /* DisplayTunerFinder */,
+			);
+			name = DisplayTunerFinder;
+			packageProductDependencies = (
+			);
+			productName = DisplayTunerFinder;
+			productReference = D7000000000000000000B003 /* DisplayTunerFinder.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -134,6 +198,9 @@
 					D7000000000000000000C002 = {
 						CreatedOnToolsVersion = 27.2;
 						TestTargetID = D7000000000000000000C001;
+					};
+					D7000000000000000000C003 = {
+						CreatedOnToolsVersion = 27.2;
 					};
 				};
 			};
@@ -154,6 +221,7 @@
 			targets = (
 				D7000000000000000000C001 /* DisplayTuner */,
 				D7000000000000000000C002 /* DisplayTunerTests */,
+				D7000000000000000000C003 /* DisplayTunerFinder */,
 			);
 		};
 /* End PBXProject section */
@@ -167,6 +235,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		D7000000000000000000D022 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D7000000000000000000D032 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -190,6 +265,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D7000000000000000000D030 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -198,7 +280,13 @@
 			target = D7000000000000000000C001 /* DisplayTuner */;
 			targetProxy = D7000000000000000000A001 /* PBXContainerItemProxy */;
 		};
+		D7000000000000000000A004 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D7000000000000000000C003 /* DisplayTunerFinder */;
+			targetProxy = D7000000000000000000A003 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
+
 
 /* Begin XCBuildConfiguration section */
 		D70000000000000000009002 /* Debug */ = {
@@ -253,11 +341,11 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = DisplayTuner;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_FILE = Config/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -281,11 +369,11 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = DisplayTuner;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_FILE = Config/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -329,6 +417,58 @@
 			};
 			name = Release;
 		};
+		D70000000000000000009032 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/FinderExtension.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/FinderExtension-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = DisplayTuner;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.muhammed.DisplayTuner.FinderExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D70000000000000000009033 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/FinderExtension.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/FinderExtension-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = DisplayTuner;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.muhammed.DisplayTuner.FinderExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -355,6 +495,15 @@
 			buildConfigurations = (
 				D70000000000000000009022 /* Debug */,
 				D70000000000000000009023 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D70000000000000000009031 /* Build configuration list for PBXNativeTarget "DisplayTunerFinder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D70000000000000000009032 /* Debug */,
+				D70000000000000000009033 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

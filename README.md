@@ -61,6 +61,11 @@ DisplayTuner replaces a pile of separate apps (BetterDisplay, LinearMouse, Razer
 ### Keyboard (PUSAT K3 Pro)
 - Profiles, lighting effect, brightness, speed and direction
 
+### Disk and Finder
+- **Disk page**: see what takes up space with a DaisyDisk-style sunburst chart, then show items in Finder or move them to the Trash
+- Finder fixes: keep icons arranged (no gaps after deleting), folder sizes in list view, status and path bar
+- **"New Text Document"** in the Finder right-click menu
+
 ### Everything else
 - iPhone-style HUDs, notifications and a critical low-battery alert, with alert levels you choose
 - Dock automation: when the dock connects, color is fixed and battery info refreshes
