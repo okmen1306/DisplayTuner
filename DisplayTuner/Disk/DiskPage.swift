@@ -23,9 +23,35 @@ final class DiskModel {
     /// Ağaç değişince artar (çizimi yenilemek için).
     private(set) var revision = 0
     private var progress: ScanProgress?
+    /// Taranan kök yol ve zamanı (D-168).
+    private(set) var rootPath: String?
+    private(set) var lastScan: Date?
+    /// Arka planda sessiz güncelleme sürüyor.
+    private(set) var isRefreshing = false
+    private var watcher: FolderWatcher?
+    private var pendingPaths: Set<String> = []
+    private var flushTask: Task<Void, Never>?
+    private var saveTask: Task<Void, Never>?
+    private var lastRescan: [String: Date] = [:]
 
-    init() { volume = DiskScanner.volume() }
+    init() {
+        volume = DiskScanner.volume()
+        // D-168: son tarama hemen yüklenir; ardından sessizce tazelenir ve değişiklikler izlenir.
+        Task {
+            guard let (node, path, date) = await Task.detached(priority: .utility) { DiskCache.load() }.value else { return }
+            if root == nil {
+                root = node
+                focus = node
+                rootPath = path
+                lastScan = date
+                revision += 1
+                startWatching(path)
+                refreshInBackground()
+            }
+        }
+    }
 
+    /// Kullanıcının başlattığı tarama (ilerleme gösterilir).
     func scan(_ url: URL) {
         progress?.cancel()
         let progress = ScanProgress()
@@ -44,11 +70,90 @@ final class DiskModel {
         Task {
             let node = await Task.detached(priority: .userInitiated) { DiskScanner.scan(url, progress: progress) }.value
             guard !progress.isCancelled else { return }
-            root = node
-            focus = node
+            install(node, path: url.path, keepFocus: false)
             isScanning = false
-            volume = DiskScanner.volume()
-            revision += 1
+        }
+    }
+
+    /// Önbellekten açıldıktan sonra ekranı bozmadan arka planda yeniden tarar.
+    func refreshInBackground() {
+        guard let path = rootPath, !isScanning, !isRefreshing else { return }
+        isRefreshing = true
+        let progress = ScanProgress()
+        Task {
+            let node = await Task.detached(priority: .utility) {
+                DiskScanner.scan(URL(fileURLWithPath: path, isDirectory: true), progress: progress)
+            }.value
+            isRefreshing = false
+            guard !isScanning else { return }
+            install(node, path: path, keepFocus: true)
+        }
+    }
+
+    private func install(_ node: DiskNode, path: String, keepFocus: Bool) {
+        let focusPath = keepFocus ? focus?.url?.path : nil
+        root = node
+        focus = focusPath.map { node.deepest(for: $0) } ?? node
+        rootPath = path
+        lastScan = .now
+        volume = DiskScanner.volume()
+        revision += 1
+        startWatching(path)
+        scheduleSave()
+    }
+
+    // MARK: Canlı güncelleme (FSEvents)
+
+    private func startWatching(_ path: String) {
+        watcher?.stop()
+        watcher = FolderWatcher(path: path) { [weak self] paths in
+            Task { @MainActor in self?.queue(paths) }
+        }
+    }
+
+    private func queue(_ paths: [String]) {
+        pendingPaths.formUnion(paths.map { $0.hasSuffix("/") ? String($0.dropLast()) : $0 })
+        flushTask?.cancel()
+        flushTask = Task {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            await flush()
+        }
+    }
+
+    /// Değişen yolların ağaçtaki en derin klasörünü yeniden tarar (aynı klasör en fazla 20 sn'de bir).
+    private func flush() async {
+        guard let root, !isScanning else { return }
+        var nodes: [DiskNode] = []
+        for path in pendingPaths {
+            let node = root.deepest(for: path)
+            guard node.isDirectory, let p = node.url?.path, !nodes.contains(where: { $0 === node }) else { continue }
+            if let last = lastRescan[p], Date.now.timeIntervalSince(last) < 20 { pendingPaths.insert(path); continue }
+            nodes.append(node)
+        }
+        pendingPaths.removeAll()
+        // Bir düğüm başka bir seçilmiş düğümün içindeyse sadece üstteki taranır.
+        nodes = nodes.filter { n in !nodes.contains { other in other !== n && n.path.contains { $0 === other } } }
+        guard !nodes.isEmpty else { return }
+        for node in nodes {
+            guard let url = node.url else { continue }
+            lastRescan[url.path] = .now
+            let fresh = await Task.detached(priority: .utility) { DiskScanner.scan(url, progress: ScanProgress()) }.value
+            guard self.root === root else { return }
+            node.replace(with: fresh)
+        }
+        lastScan = .now
+        volume = DiskScanner.volume()
+        revision += 1
+        scheduleSave()
+    }
+
+    private func scheduleSave() {
+        saveTask?.cancel()
+        saveTask = Task {
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled, let root, let rootPath else { return }
+            await Task.detached(priority: .background) { DiskCache.save(root, rootPath: rootPath) }.value
         }
     }
 
@@ -72,6 +177,7 @@ final class DiskModel {
         if focus === node { focus = node.parent }
         volume = DiskScanner.volume()
         revision += 1
+        scheduleSave()
         return true
     }
 
@@ -211,6 +317,12 @@ struct DiskPage: View {
                 if node !== focus { Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary) }
             }
             Spacer()
+            if model.isRefreshing {
+                ProgressView().controlSize(.mini)
+                Text("Güncelleniyor").font(.caption).foregroundStyle(.secondary)
+            } else if let last = model.lastScan {
+                Text("Güncel · \(last.formatted(.relative(presentation: .named)))").font(.caption).foregroundStyle(.tertiary)
+            }
             Text(DiskModel.format(focus.size)).font(.callout.monospacedDigit()).foregroundStyle(.secondary)
         }
     }

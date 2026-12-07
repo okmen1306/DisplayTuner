@@ -1694,6 +1694,26 @@
         }
       }
     },
+    "Güncel · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to date · %@"
+          }
+        }
+      }
+    },
+    "Güncelleniyor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updating"
+          }
+        }
+      }
+    },
     "Gündüz, gece veya film için aktif profili kopyalayıp ayarlarını değiştirin." : {
       "localizations" : {
         "en" : {

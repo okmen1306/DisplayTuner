@@ -3,12 +3,15 @@
 //  DisplayTuner
 //
 //  Görev: Klasör boyutlarını tarar (disk yönetimi sayfası için ağaç). Arka planda, iptal edilebilir.
-//  Kararlar: D-167  (bkz. AGENT_BRIEF.md)
+//  Kararlar: D-167, D-168  (bkz. AGENT_BRIEF.md)
 //
+//  D-168: Hızlı yol — `getattrlistbulk` ile bir klasördeki bütün öğelerin adı, türü ve diskte kapladığı alan
+//  tek çağrıda okunur (dosya başına sistem çağrısı yok) ve üst seviyedeki klasörler paralel taranır.
 //  Her klasörde en büyük 30 öğe ayrı tutulur, kalanlar "Diğer" düğümünde toplanır (bellek sınırlı kalsın).
 //  Uygulama paketleri (.app vb.) tek öğe sayılır; sembolik bağlantılar izlenmez.
 //
 
+import Darwin
 import Foundation
 
 final class DiskNode: Identifiable, @unchecked Sendable {
@@ -37,6 +40,30 @@ final class DiskNode: Identifiable, @unchecked Sendable {
         while let node = p { list.insert(node, at: 0); p = node.parent }
         return list
     }
+
+    /// Bu düğümü yeni taranmış haliyle değiştirir ve üstlerin boyutunu günceller (D-168, artımlı güncelleme).
+    func replace(with fresh: DiskNode) {
+        let delta = fresh.size - size
+        size = fresh.size
+        children = fresh.children
+        for child in children { child.parent = self }
+        var p = parent
+        while let node = p {
+            node.size += delta
+            node.children.sort { $0.size > $1.size }
+            p = node.parent
+        }
+    }
+
+    /// Ağaçta yola göre en derin düğüm (yoksa en yakın ata).
+    func deepest(for path: String) -> DiskNode {
+        var node = self
+        while let next = node.children.first(where: { child in
+            guard child.isDirectory, let p = child.url?.path else { return false }
+            return path == p || path.hasPrefix(p + "/")
+        }) { node = next }
+        return node
+    }
 }
 
 /// Tarama ilerlemesi (ana iş parçacığı dışından güncellenir).
@@ -59,46 +86,120 @@ final class ScanProgress: @unchecked Sendable {
 
 enum DiskScanner {
     static let keep = 30
-    private static let keys: [URLResourceKey] = [.isDirectoryKey, .isPackageKey, .isSymbolicLinkKey,
-                                                 .totalFileAllocatedSizeKey, .fileAllocatedSizeKey]
+    /// Bu derinliğe kadar alt klasörler paralel taranır.
+    private static let parallelDepth = 2
+    private static let packageExtensions: Set<String> = [
+        "app", "bundle", "framework", "plugin", "kext", "appex", "xpc", "photoslibrary", "musiclibrary",
+        "tvlibrary", "photolibrary", "fcpbundle", "logicx", "band", "xcarchive", "pkg", "mpkg", "rtfd", "pages",
+        "numbers", "key", "playground", "xcodeproj", "xcworkspace", "sparsebundle", "dmgpart", "lpdf", "imovielibrary",
+    ]
 
     static func scan(_ root: URL, progress: ScanProgress) -> DiskNode {
-        let node = scanDirectory(root, name: root.lastPathComponent.isEmpty ? root.path : root.lastPathComponent,
-                                 depth: 0, progress: progress, storeChildren: true)
-        return node
+        let name = root.lastPathComponent.isEmpty ? root.path : root.lastPathComponent
+        return scanDirectory(root.path, name: name, depth: 0, progress: progress, storeChildren: true)
     }
 
-    private static func scanDirectory(_ url: URL, name: String, depth: Int, progress: ScanProgress, storeChildren: Bool) -> DiskNode {
-        if depth < 3 { progress.set(current: url.path) }
-        let fm = FileManager.default
-        guard !progress.isCancelled,
-              let items = try? fm.contentsOfDirectory(at: url, includingPropertiesForKeys: keys, options: []) else {
+    // MARK: Hızlı klasör okuma
+
+    private struct Entry { let name: String; let isDirectory: Bool; let isLink: Bool; let size: Int64 }
+
+    /// Bir klasörün doğrudan içeriği, tek `getattrlistbulk` döngüsüyle.
+    private static func listDirectory(_ path: String) -> [Entry]? {
+        let fd = open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+        guard fd >= 0 else { return nil }
+        defer { close(fd) }
+
+        var attrs = attrlist()
+        attrs.bitmapcount = u_short(ATTR_BIT_MAP_COUNT)
+        attrs.commonattr = attrgroup_t(ATTR_CMN_RETURNED_ATTRS) | attrgroup_t(ATTR_CMN_NAME) | attrgroup_t(ATTR_CMN_OBJTYPE)
+        attrs.fileattr = attrgroup_t(ATTR_FILE_ALLOCSIZE)
+
+        let bufferSize = 256 * 1024
+        let buffer = UnsafeMutableRawPointer.allocate(byteCount: bufferSize, alignment: 16)
+        defer { buffer.deallocate() }
+        var entries: [Entry] = []
+        while true {
+            let count = getattrlistbulk(fd, &attrs, buffer, bufferSize, UInt64(FSOPT_PACK_INVAL_ATTRS))
+            if count <= 0 { break }
+            var entry = buffer
+            for _ in 0..<count {
+                let length = Int(entry.load(as: UInt32.self))
+                var field = entry + MemoryLayout<UInt32>.size
+                let returned = field.load(as: attribute_set_t.self)
+                field += MemoryLayout<attribute_set_t>.size
+                // ATTR_CMN_NAME: attrreference (offset, length), offset bu alanın başına göre.
+                var name = ""
+                if returned.commonattr & attrgroup_t(ATTR_CMN_NAME) != 0 {
+                    let ref = field.load(as: attrreference_t.self)
+                    name = String(cString: (field + Int(ref.attr_dataoffset)).assumingMemoryBound(to: CChar.self))
+                }
+                field += MemoryLayout<attrreference_t>.size
+                var type: UInt32 = 0
+                if returned.commonattr & attrgroup_t(ATTR_CMN_OBJTYPE) != 0 { type = field.load(as: UInt32.self) }
+                field += MemoryLayout<fsobj_type_t>.size
+                var size: Int64 = 0
+                if returned.fileattr & attrgroup_t(ATTR_FILE_ALLOCSIZE) != 0 {
+                    size = field.loadUnaligned(as: off_t.self)
+                }
+                entries.append(Entry(name: name, isDirectory: type == VDIR.rawValue, isLink: type == VLNK.rawValue, size: size))
+                entry += length
+            }
+        }
+        return entries
+    }
+
+    // MARK: Ağaç
+
+    private static func scanDirectory(_ path: String, name: String, depth: Int, progress: ScanProgress, storeChildren: Bool) -> DiskNode {
+        let url = URL(fileURLWithPath: path, isDirectory: true)
+        if depth < 3 { progress.set(current: path) }
+        guard !progress.isCancelled, let entries = listDirectory(path) else {
             return DiskNode(name: name, url: url, isDirectory: true)
         }
-        var children: [DiskNode] = []
-        var total: Int64 = 0
+        var files: [DiskNode] = []
+        var dirs: [(String, String, Bool)] = []   // (yol, ad, paket mi)
         var fileCount = 0
         var fileBytes: Int64 = 0
-        for item in items {
-            if progress.isCancelled { break }
-            guard let v = try? item.resourceValues(forKeys: Set(keys)) else { continue }
-            if v.isSymbolicLink == true { continue }
-            if v.isDirectory == true {
-                let isPackage = v.isPackage == true
-                let child = scanDirectory(item, name: item.lastPathComponent, depth: depth + 1, progress: progress,
-                                          storeChildren: storeChildren && !isPackage)
-                if isPackage { child.children = [] }
-                total += child.size
-                if storeChildren { children.append(child) }
+        for e in entries where !e.isLink {
+            if e.isDirectory {
+                let ext = (e.name as NSString).pathExtension.lowercased()
+                dirs.append(((path as NSString).appendingPathComponent(e.name), e.name, packageExtensions.contains(ext)))
             } else {
-                let size = Int64(v.totalFileAllocatedSize ?? v.fileAllocatedSize ?? 0)
-                total += size
                 fileCount += 1
-                fileBytes += size
-                if storeChildren { children.append(DiskNode(name: item.lastPathComponent, url: item, isDirectory: false, size: size)) }
+                fileBytes += e.size
+                if storeChildren {
+                    files.append(DiskNode(name: e.name, url: url.appendingPathComponent(e.name), isDirectory: false, size: e.size))
+                }
             }
         }
         progress.add(files: fileCount, bytes: fileBytes)
+
+        var dirNodes = [DiskNode?](repeating: nil, count: dirs.count)
+        let work = { (i: Int) in
+            let (p, n, isPackage) = dirs[i]
+            let child = scanDirectory(p, name: n, depth: depth + 1, progress: progress, storeChildren: storeChildren && !isPackage)
+            if isPackage { child.children = [] }
+            dirNodes[i] = child
+        }
+        if depth < parallelDepth, dirs.count > 1 {
+            // Paralel: her indeks yalnız kendi yuvasına yazar.
+            dirNodes.withUnsafeMutableBufferPointer { slots in
+                nonisolated(unsafe) let slots = slots
+                DispatchQueue.concurrentPerform(iterations: dirs.count) { i in
+                    let (p, n, isPackage) = dirs[i]
+                    let child = scanDirectory(p, name: n, depth: depth + 1, progress: progress, storeChildren: storeChildren && !isPackage)
+                    if isPackage { child.children = [] }
+                    slots[i] = child
+                }
+            }
+        } else {
+            for i in dirs.indices { work(i) }
+        }
+
+        let subdirs = dirNodes.compactMap { $0 }
+        let total = fileBytes + subdirs.reduce(0) { $0 + $1.size }
+        guard storeChildren else { return DiskNode(name: name, url: url, isDirectory: true, size: total) }
+        var children = files + subdirs
         children.sort { $0.size > $1.size }
         if children.count > keep {
             let rest = children[keep...]
