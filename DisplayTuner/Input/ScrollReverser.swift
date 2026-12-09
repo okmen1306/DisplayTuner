@@ -33,6 +33,7 @@ final class ScrollReverser {
 
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
+    private var box: EventTapBox?
     private let logger = Logger(subsystem: "com.muhammed.DisplayTuner", category: "Scroll")
 
     static var hasAccessibility: Bool { AXIsProcessTrusted() }
@@ -70,39 +71,19 @@ final class ScrollReverser {
             return
         }
         let mask = CGEventMask(1 << CGEventType.scrollWheel.rawValue)
+        let box = EventTapBox()
         guard let tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
-                                          eventsOfInterest: mask, callback: { _, type, event, refcon in
-            if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput, let refcon {
-                let reverser = Unmanaged<ScrollReverser>.fromOpaque(refcon).takeUnretainedValue()
-                MainActor.assumeIsolated { reverser.reenable() }
-                return Unmanaged.passUnretained(event)
-            }
-            // Trackpad / Magic Mouse: continuous = 1 → dokunma.
-            guard type == .scrollWheel, event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0 else {
-                return Unmanaged.passUnretained(event)
-            }
-            // D-140: Önce hepsini oku, sonra yaz. DeltaAxis yazılınca CG piksel/fixed değerleri yeniden hesaplıyor;
-            // tek tek okuyup yazmak onları iki kez çevirip eski haline döndürüyordu (uygulamalar piksel değerini kullanır).
-            let d1 = event.getIntegerValueField(.scrollWheelEventDeltaAxis1)
-            let d2 = event.getIntegerValueField(.scrollWheelEventDeltaAxis2)
-            let p1 = event.getIntegerValueField(.scrollWheelEventPointDeltaAxis1)
-            let p2 = event.getIntegerValueField(.scrollWheelEventPointDeltaAxis2)
-            let f1 = event.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1)
-            let f2 = event.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis2)
-            event.setIntegerValueField(.scrollWheelEventDeltaAxis1, value: -d1)
-            event.setIntegerValueField(.scrollWheelEventDeltaAxis2, value: -d2)
-            event.setDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1, value: -f1)
-            event.setDoubleValueField(.scrollWheelEventFixedPtDeltaAxis2, value: -f2)
-            event.setIntegerValueField(.scrollWheelEventPointDeltaAxis1, value: -p1)
-            event.setIntegerValueField(.scrollWheelEventPointDeltaAxis2, value: -p2)
-            return Unmanaged.passUnretained(event)
-        }, userInfo: Unmanaged.passUnretained(self).toOpaque()) else {
+                                          eventsOfInterest: mask, callback: scrollTapCallback,
+                                          userInfo: Unmanaged.passUnretained(box).toOpaque()) else {
             logger.error("Event tap oluşturulamadı")
             return
         }
-        let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
-        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+        box.port = tap
+        // D-170: Tap kendi iş parçacığında; ana iş parçacığı meşgulken de tekerlek ters çevrilir.
+        let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)!
+        EventTapThread.shared.add(source)
         CGEvent.tapEnable(tap: tap, enable: true)
+        self.box = box
         self.tap = tap
         self.source = source
         isRunning = true
@@ -111,13 +92,36 @@ final class ScrollReverser {
 
     func stop() {
         if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
-        if let source { CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes) }
+        if let source { EventTapThread.shared.remove(source) }
+        if let tap { CFMachPortInvalidate(tap) }
         tap = nil
+        box = nil
         source = nil
         isRunning = false
     }
+}
 
-    private func reenable() {
-        if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+/// Event tap geri çağrısı (D-170: tap iş parçacığında çalışır, ana aktöre dokunmaz).
+/// Trackpad / Magic Mouse (continuous = 1) olaylarına dokunmaz.
+private func scrollTapCallback(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent,
+                               refcon: UnsafeMutableRawPointer?) -> Unmanaged<CGEvent>? {
+    if EventTapBox.reenableIfNeeded(type, refcon) { return Unmanaged.passUnretained(event) }
+    guard type == .scrollWheel, event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0 else {
+        return Unmanaged.passUnretained(event)
     }
+    // D-140: Önce hepsini oku, sonra yaz. DeltaAxis yazılınca CG piksel/fixed değerleri yeniden hesaplıyor;
+    // tek tek okuyup yazmak onları iki kez çevirip eski haline döndürüyordu (uygulamalar piksel değerini kullanır).
+    let d1 = event.getIntegerValueField(.scrollWheelEventDeltaAxis1)
+    let d2 = event.getIntegerValueField(.scrollWheelEventDeltaAxis2)
+    let p1 = event.getIntegerValueField(.scrollWheelEventPointDeltaAxis1)
+    let p2 = event.getIntegerValueField(.scrollWheelEventPointDeltaAxis2)
+    let f1 = event.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1)
+    let f2 = event.getDoubleValueField(.scrollWheelEventFixedPtDeltaAxis2)
+    event.setIntegerValueField(.scrollWheelEventDeltaAxis1, value: -d1)
+    event.setIntegerValueField(.scrollWheelEventDeltaAxis2, value: -d2)
+    event.setDoubleValueField(.scrollWheelEventFixedPtDeltaAxis1, value: -f1)
+    event.setDoubleValueField(.scrollWheelEventFixedPtDeltaAxis2, value: -f2)
+    event.setIntegerValueField(.scrollWheelEventPointDeltaAxis1, value: -p1)
+    event.setIntegerValueField(.scrollWheelEventPointDeltaAxis2, value: -p2)
+    return Unmanaged.passUnretained(event)
 }

@@ -92,6 +92,11 @@ final class DiskModel {
 
     private func install(_ node: DiskNode, path: String, keepFocus: Bool) {
         let focusPath = keepFocus ? focus?.url?.path : nil
+        // D-170: Eski ağaç arka planda silinir (büyük ağaçta ana iş parçacığını kilitliyordu).
+        var previous = root.map { [$0] } ?? []
+        root = nil
+        focus = nil
+        DiskNode.releaseInBackground(&previous)
         root = node
         focus = focusPath.map { node.deepest(for: $0) } ?? node
         rootPath = path

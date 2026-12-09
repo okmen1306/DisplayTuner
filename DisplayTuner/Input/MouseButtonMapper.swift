@@ -112,10 +112,11 @@ final class MouseButtonMapper {
 
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
+    private var box: EventTapBox?
     private var watchdog: Task<Void, Never>?
 
-    /// Event tap geri çağrısı ana iş parçacığında çalışır; eşleme tablosu burada tutulur.
-    nonisolated(unsafe) static var mapping: [Int64: Action] = [:]
+    /// Eşleme tablosu; tap iş parçacığından okunduğu için kilitli (D-170).
+    fileprivate nonisolated static let mapping = OSAllocatedUnfairLock<[Int64: Action]>(initialState: [:])
 
     init() {
         isEnabled = defaults.object(forKey: "sideButtons.enabled") as? Bool ?? true
@@ -130,7 +131,8 @@ final class MouseButtonMapper {
         if button3 != .none { map[3] = button3 }
         if button4 != .none { map[4] = button4 }
         if button2 != .none { map[2] = button2 }
-        Self.mapping = map
+        let snapshot = map
+        Self.mapping.withLock { $0 = snapshot }
     }
 
     /// İzin gelir gelmez başlar (izin istemez; izin akışı Mouse sayfasında).
@@ -148,32 +150,19 @@ final class MouseButtonMapper {
     func start() {
         guard tap == nil, AXIsProcessTrusted() else { return }
         let mask = CGEventMask(1 << CGEventType.otherMouseDown.rawValue) | CGEventMask(1 << CGEventType.otherMouseUp.rawValue)
+        let box = EventTapBox(onButton: Self.pressHandler(self))
         guard let tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
-                                          eventsOfInterest: mask, callback: { _, type, event, refcon in
-            if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput, let refcon {
-                let mapper = Unmanaged<MouseButtonMapper>.fromOpaque(refcon).takeUnretainedValue()
-                MainActor.assumeIsolated { mapper.reenable() }
-                return Unmanaged.passUnretained(event)
-            }
-            let button = event.getIntegerValueField(.mouseEventButtonNumber)
-            if type == .otherMouseDown, let refcon {
-                let mapper = Unmanaged<MouseButtonMapper>.fromOpaque(refcon).takeUnretainedValue()
-                MainActor.assumeIsolated { mapper.lastPressed = Int(button); mapper.pressTick += 1 }
-            }
-            guard let action = MouseButtonMapper.mapping[button] else {
-                return Unmanaged.passUnretained(event)
-            }
-            if type == .otherMouseDown {
-                action.run()
-            }
-            return nil   // atanmış tuşun orijinal olayı yutulur
-        }, userInfo: Unmanaged.passUnretained(self).toOpaque()) else {
+                                          eventsOfInterest: mask, callback: buttonTapCallback,
+                                          userInfo: Unmanaged.passUnretained(box).toOpaque()) else {
             logger.error("Yan tuş event tap'i oluşturulamadı")
             return
         }
-        let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
-        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+        box.port = tap
+        // D-170: Tap kendi iş parçacığında (bkz. EventTapThread).
+        let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)!
+        EventTapThread.shared.add(source)
         CGEvent.tapEnable(tap: tap, enable: true)
+        self.box = box
         self.tap = tap
         self.source = source
         isRunning = true
@@ -182,14 +171,22 @@ final class MouseButtonMapper {
 
     func stop() {
         if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
-        if let source { CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes) }
+        if let source { EventTapThread.shared.remove(source) }
+        if let tap { CFMachPortInvalidate(tap) }
         tap = nil
+        box = nil
         source = nil
         isRunning = false
     }
 
-    private func reenable() {
-        if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+    /// Tap iş parçacığından gelen basışı ana aktöre taşır (closure izolasyonsuz bağlamda üretilir; D-169/D-170).
+    nonisolated static func pressHandler(_ mapper: MouseButtonMapper) -> @Sendable (Int64) -> Void {
+        return { [weak mapper] button in
+            Task { @MainActor in
+                mapper?.lastPressed = Int(button)
+                mapper?.pressTick += 1
+            }
+        }
     }
 
     nonisolated static func post(key: CGKeyCode, flags: CGEventFlags) {
@@ -201,4 +198,21 @@ final class MouseButtonMapper {
         down?.post(tap: .cghidEventTap)
         up?.post(tap: .cghidEventTap)
     }
+}
+
+/// Yan/orta tuş tap geri çağrısı (D-170: tap iş parçacığında çalışır, ana aktöre dokunmaz).
+private func buttonTapCallback(proxy: CGEventTapProxy, type: CGEventType, event: CGEvent,
+                               refcon: UnsafeMutableRawPointer?) -> Unmanaged<CGEvent>? {
+    if EventTapBox.reenableIfNeeded(type, refcon) { return Unmanaged.passUnretained(event) }
+    let button = event.getIntegerValueField(.mouseEventButtonNumber)
+    if type == .otherMouseDown, let refcon {
+        Unmanaged<EventTapBox>.fromOpaque(refcon).takeUnretainedValue().onButton?(button)
+    }
+    guard let action = MouseButtonMapper.mapping.withLock({ $0[button] }) else {
+        return Unmanaged.passUnretained(event)
+    }
+    if type == .otherMouseDown {
+        action.run()
+    }
+    return nil   // atanmış tuşun orijinal olayı yutulur
 }

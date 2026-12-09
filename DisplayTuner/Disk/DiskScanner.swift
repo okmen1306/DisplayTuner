@@ -45,7 +45,9 @@ final class DiskNode: Identifiable, @unchecked Sendable {
     func replace(with fresh: DiskNode) {
         let delta = fresh.size - size
         size = fresh.size
-        children = fresh.children
+        var old = fresh.children
+        swap(&old, &children)
+        Self.releaseInBackground(&old)
         for child in children { child.parent = self }
         var p = parent
         while let node = p {
@@ -53,6 +55,20 @@ final class DiskNode: Identifiable, @unchecked Sendable {
             node.children.sort { $0.size > $1.size }
             p = node.parent
         }
+    }
+
+    /// D-170: Eski alt ağacı arka planda bırakır. Ev klasörü gibi büyük ağaçlarda milyonlarca düğümü ana iş
+    /// parçacığında silmek uygulamayı dakikalarca kilitliyor, ters kaydırma da bu yüzden çalışmıyordu.
+    static func releaseInBackground(_ nodes: inout [DiskNode]) {
+        guard !nodes.isEmpty else { return }
+        let box = Unmanaged.passRetained(NodeBox(nodes))
+        nodes = []
+        DispatchQueue.global(qos: .background).async { box.release() }
+    }
+
+    private final class NodeBox: @unchecked Sendable {
+        let nodes: [DiskNode]
+        init(_ nodes: [DiskNode]) { self.nodes = nodes }
     }
 
     /// Ağaçta yola göre en derin düğüm (yoksa en yakın ata).

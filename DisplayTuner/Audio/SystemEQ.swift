@@ -70,14 +70,15 @@ final class EQProcessor: @unchecked Sendable {
 
     /// Tek bir kanalın örneklerini işler (stride: araya girmiş kanal sayısı).
     @inline(__always)
-    func process(_ input: UnsafePointer<Float>, _ output: UnsafeMutablePointer<Float>, frames: Int, stride: Int, channel: Int) {
+    func process(_ input: UnsafePointer<Float>, _ output: UnsafeMutablePointer<Float>, frames: Int,
+                 inStride: Int, outStride: Int, channel: Int) {
         guard !bypass else {
-            for n in 0..<frames { output[n * stride] = input[n * stride] }
+            for n in 0..<frames { output[n * outStride] = input[n * inStride] }
             return
         }
         let st = state + min(channel, Self.maxChannels - 1) * Self.bands * 4
         for n in 0..<frames {
-            var x = Double(input[n * stride] * preamp)
+            var x = Double(input[n * inStride] * preamp)
             for b in 0..<Self.bands {
                 let c = coeffs + b * 5
                 let s = st + b * 4
@@ -86,7 +87,7 @@ final class EQProcessor: @unchecked Sendable {
                 s[3] = s[2]; s[2] = y
                 x = y
             }
-            output[n * stride] = Float(max(-1, min(1, x)))
+            output[n * outStride] = Float(max(-1, min(1, x)))
         }
     }
 }
@@ -187,42 +188,49 @@ final class SystemEQ {
         processor.reset()
 
         // 3) IOProc: giriş (tap) → EQ → çıkış (kulaklık).
-        let processor = self.processor
+        // D-169: IOProc ses iş parçacığında çalışır. Blok @MainActor bir metodun içinde yazılınca Swift 6 onu
+        // ana aktöre bağlıyor ve ses iş parçacığından çağrılınca uygulamayı durduruyordu (EXC_BREAKPOINT).
+        // Blok artık izolasyonsuz bir statik fonksiyonda üretiliyor.
         var proc: AudioDeviceIOProcID?
-        status = AudioDeviceCreateIOProcIDWithBlock(&proc, aggregate, ioQueue) { _, inData, _, outData, _ in
-            let ins = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: inData))
-            let outs = UnsafeMutableAudioBufferListPointer(outData)
-            var channelBase = 0
-            for (index, outBuffer) in outs.enumerated() {
-                guard let outRaw = outBuffer.mData else { continue }
-                let outChannels = max(Int(outBuffer.mNumberChannels), 1)
-                let outFrames = Int(outBuffer.mDataByteSize) / (MemoryLayout<Float>.size * outChannels)
-                let out = outRaw.assumingMemoryBound(to: Float.self)
-                guard index < ins.count, let inRaw = ins[index].mData else {
-                    out.update(repeating: 0, count: outFrames * outChannels)
-                    continue
-                }
-                let inChannels = max(Int(ins[index].mNumberChannels), 1)
-                let inFrames = Int(ins[index].mDataByteSize) / (MemoryLayout<Float>.size * inChannels)
-                let frames = min(inFrames, outFrames)
-                let input = UnsafePointer(inRaw.assumingMemoryBound(to: Float.self))
-                for ch in 0..<outChannels {
-                    let srcCh = min(ch, inChannels - 1)
-                    processor.process(input + srcCh, out + ch, frames: frames, stride: outChannels == inChannels ? outChannels : 1,
-                                      channel: channelBase + ch)
-                }
-                if frames < outFrames {
-                    (out + frames * outChannels).update(repeating: 0, count: (outFrames - frames) * outChannels)
-                }
-                channelBase += outChannels
-            }
-        }
+        status = AudioDeviceCreateIOProcIDWithBlock(&proc, aggregate, ioQueue, Self.makeIOBlock(processor))
         guard status == noErr, let proc else { fail("IOProc oluşturulamadı (\(status))"); return }
         procID = proc
         status = AudioDeviceStart(aggregate, proc)
         guard status == noErr else { fail("Ses başlatılamadı (\(status))"); return }
         isRunning = true
         logger.info("Sistem EQ açık: \(device.name, privacy: .public) @ \(Int(rate)) Hz")
+    }
+
+    /// Gerçek zamanlı ses bloğu: giriş (tap) → EQ → çıkış (kulaklık). Ana aktöre bağlı değildir.
+    nonisolated static func makeIOBlock(_ processor: EQProcessor) -> AudioDeviceIOBlock {
+        return { _, inData, _, outData, _ in
+        let ins = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: inData))
+        let outs = UnsafeMutableAudioBufferListPointer(outData)
+        var channelBase = 0
+        for (index, outBuffer) in outs.enumerated() {
+            guard let outRaw = outBuffer.mData else { continue }
+            let outChannels = max(Int(outBuffer.mNumberChannels), 1)
+            let outFrames = Int(outBuffer.mDataByteSize) / (MemoryLayout<Float>.size * outChannels)
+            let out = outRaw.assumingMemoryBound(to: Float.self)
+            guard index < ins.count, let inRaw = ins[index].mData else {
+                out.update(repeating: 0, count: outFrames * outChannels)
+                continue
+            }
+            let inChannels = max(Int(ins[index].mNumberChannels), 1)
+            let inFrames = Int(ins[index].mDataByteSize) / (MemoryLayout<Float>.size * inChannels)
+            let frames = min(inFrames, outFrames)
+            let input = UnsafePointer(inRaw.assumingMemoryBound(to: Float.self))
+            for ch in 0..<outChannels {
+                let srcCh = min(ch, inChannels - 1)
+                processor.process(input + srcCh, out + ch, frames: frames, inStride: inChannels, outStride: outChannels,
+                                  channel: channelBase + ch)
+            }
+            if frames < outFrames {
+                (out + frames * outChannels).update(repeating: 0, count: (outFrames - frames) * outChannels)
+            }
+            channelBase += outChannels
+        }
+        }
     }
 
     private func fail(_ message: String) {
