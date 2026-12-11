@@ -43,6 +43,7 @@ DisplayTuner; BetterDisplay, LinearMouse, Razer Synapse, ASUS Armoury Crate ve k
 - Yazılımsal renk: gama tablosu (kontrast, gama, parlak alanlar, gölgeler, renk sıcaklığı, kanal kazancı) ve üst katman filtresi (doygunluk, canlılık, ton, sepya)
 - Kısayollu renk profilleri (⌃⌥1 … ⌃⌥4) ve test desenleri
 - Her ekran için **göz konforu** (gece modu): elle, gün batımından gün doğumuna ya da zamanlamayla (⌃⌥N)
+- **Ana Ekran Yap** düğmesi; menü çubuğu panelinde ekranları göster, gizle, yeniden adlandır ve sürükleyerek sırala
 
 ### Kulaklık (Razer BlackShark V2 HyperSpeed)
 - Pil seviyesi ve düşük pil uyarıları
@@ -51,18 +52,21 @@ DisplayTuner; BetterDisplay, LinearMouse, Razer Synapse, ASUS Armoury Crate ve k
 
 ### Kablosuz kulaklık (her Bluetooth kulaklık)
 - Aynı hazır ayarlarla sistem geneli 10 bant EQ; ses çıkışı Bluetooth kulaklık olunca kendiliğinden açılır
+- AirPods tarzı pil göstergesi: sol ve sağ kulaklık ile kutu ayrı ayrı
 
 ### Mouse (ASUS ROG Gladius II Wireless)
 - Pil seviyesi, logo ve tekerlek ışığı (efekt, renk, parlaklık)
 - Sadece mouse için ters kaydırma (trackpad doğal kalır), macOS sınırının üstünde imleç hızı, doğrusal hareket (ivme kapalı)
 - İmleç boyutu, şekli ve rengi
-- **Mouse tuşları**: yan tuşlarla Windows'taki gibi Geri / İleri, orta tuşla trackpad hareketleri (Mission Control, uygulama pencereleri, masaüstünü göster); hangi tuşa bastığını canlı gösterir
+- **Mouse tuşları**: yan tuşlarla Windows'taki gibi Geri / İleri, orta tuşla trackpad hareketleri (Mission Control, uygulama pencereleri, masaüstünü göster, Launchpad, önceki/sonraki masaüstü, sekme kapat/aç); hangi tuşa bastığını canlı gösterir
 
 ### Klavye (PUSAT K3 Pro)
 - Profiller, ışık efekti, parlaklık, hız ve yön
+- **`< >` tuşu düzeltmesi**: bu Windows klavyesinde macOS `<` yerine `"` yazıyordu. Bir anahtarla sadece bu klavyede düzelir; Mac'in kendi klavyesi etkilenmez
 
 ### Disk ve Finder
 - **Disk sayfası**: neyin ne kadar yer kapladığını DaisyDisk tarzı halka grafikle gör; öğeleri Finder'da göster ya da Çöp Kutusu'na taşı
+- Hızlı ve hatırlanan tarama: son sonuç anında açılır, Disk sayfası açıkken canlı güncellenir
 - Finder düzeltmeleri: simgeleri otomatik diz (silince boşluk kalmaz), liste görünümünde klasör boyutları, durum ve yol çubuğu
 - Finder sağ tık menüsünde **"Yeni Metin Belgesi"**
 

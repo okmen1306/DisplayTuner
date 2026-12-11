@@ -43,6 +43,7 @@ DisplayTuner replaces a pile of separate apps (BetterDisplay, LinearMouse, Razer
 - Software color: gamma table (contrast, gamma, highlights, shadows, color temperature, per-channel gain) and an overlay filter (saturation, vibrance, hue, sepia)
 - Color profiles with hotkeys (⌃⌥1 … ⌃⌥4), plus test patterns
 - **Eye comfort** (night mode) for each display: manual, sunset to sunrise, or a custom schedule (⌃⌥N)
+- **Make Main Display** button, and in the menu bar panel: show, hide, rename and drag to reorder displays
 
 ### Headset (Razer BlackShark V2 HyperSpeed)
 - Battery level with low-battery alerts
@@ -51,18 +52,21 @@ DisplayTuner replaces a pile of separate apps (BetterDisplay, LinearMouse, Razer
 
 ### Wireless earbuds (any Bluetooth headphones)
 - System-wide 10-band EQ with the same presets, turned on automatically when Bluetooth headphones are the sound output
+- AirPods-style battery for the left and right earbud and the case
 
 ### Mouse (ASUS ROG Gladius II Wireless)
 - Battery level, logo and wheel lighting (effect, color, brightness)
 - Reverse scroll for the mouse only (the trackpad keeps natural scrolling), pointer speed beyond the macOS limit, linear movement (acceleration off)
 - Cursor size, shape and color
-- **Mouse buttons**: side buttons for Back / Forward like on Windows, middle button for trackpad gestures (Mission Control, app windows, show desktop), with a live preview of which button you pressed
+- **Mouse buttons**: side buttons for Back / Forward like on Windows, middle button for trackpad gestures (Mission Control, app windows, show desktop, Launchpad, previous/next space, close/new tab), with a live preview of which button you pressed
 
 ### Keyboard (PUSAT K3 Pro)
 - Profiles, lighting effect, brightness, speed and direction
+- **Fix the `< >` key**: on this Windows keyboard macOS typed `"` instead of `<`. A switch fixes it for this keyboard only; the Mac's own keyboard is not affected
 
 ### Disk and Finder
 - **Disk page**: see what takes up space with a DaisyDisk-style sunburst chart, then show items in Finder or move them to the Trash
+- Fast scans that are remembered: the last result opens instantly and updates live while the Disk page is open
 - Finder fixes: keep icons arranged (no gaps after deleting), folder sizes in list view, status and path bar
 - **"New Text Document"** in the Finder right-click menu
 
