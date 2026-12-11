@@ -27,6 +27,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
+        services.disk.setActive(state.selection == .disk)   // D-171: pencere yeniden açıldı
     }
 
     /// Geliştirme: pencerenin görüntüsünü PNG olarak kaydeder (ekran kaydı izni gerektirmez; README görselleri için).
@@ -39,6 +40,7 @@ final class MainWindowController: NSObject, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         state.colorPanel.close()
+        services.disk.setActive(false)   // D-171: pencere kapalıyken disk izlenmez / taranmaz
         NSApp.setActivationPolicy(.accessory)
     }
 

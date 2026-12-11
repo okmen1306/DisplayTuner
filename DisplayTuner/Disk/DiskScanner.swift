@@ -10,6 +10,10 @@
 //  Her klasörde en büyük 30 öğe ayrı tutulur, kalanlar "Diğer" düğümünde toplanır (bellek sınırlı kalsın).
 //  Uygulama paketleri (.app vb.) tek öğe sayılır; sembolik bağlantılar izlenmez.
 //
+//  D-171: Ağaç bellekte sınırlıdır. Tarama kökünden itibaren yalnız `storeLevels` katman saklanır; daha derindeki
+//  klasörlerin sadece boyutu tutulur (`isTruncated`) ve kullanıcı içine girince o klasör taranır. Önceden bütün
+//  klasörler saklanıyordu; ev klasöründe bu milyonlarca düğüm (GB'larca bellek) demekti.
+//
 
 import Darwin
 import Foundation
@@ -23,6 +27,12 @@ final class DiskNode: Identifiable, @unchecked Sendable {
     var size: Int64
     var children: [DiskNode]
     weak var parent: DiskNode?
+    /// D-171: Alt öğeleri saklanmadı (derinlik sınırı); içine girilince taranır.
+    var isTruncated = false
+    /// Uygulama paketi gibi tek öğe sayılan klasör (alt öğeleri bilerek saklanmaz).
+    var isPackage = false
+    /// D-171: Artımlı taramada yeniden taranmayan alt klasörün yer tutucusu (ağaçtaki eski düğümle değiştirilir).
+    var isStub = false
 
     init(name: String, url: URL?, isDirectory: Bool, isOther: Bool = false, size: Int64 = 0, children: [DiskNode] = []) {
         self.name = name
@@ -41,19 +51,44 @@ final class DiskNode: Identifiable, @unchecked Sendable {
         return list
     }
 
+    /// Ağacın kökü (düğüm ağaçtan koptuysa kendisi ya da kopan parçanın tepesi).
+    var top: DiskNode {
+        var node = self
+        while let p = node.parent { node = p }
+        return node
+    }
+
     /// Bu düğümü yeni taranmış haliyle değiştirir ve üstlerin boyutunu günceller (D-168, artımlı güncelleme).
     func replace(with fresh: DiskNode) {
-        let delta = fresh.size - size
-        size = fresh.size
         var old = fresh.children
         swap(&old, &children)
         Self.releaseInBackground(&old)
         for child in children { child.parent = self }
+        isTruncated = fresh.isTruncated
+        setSize(fresh.size)
+    }
+
+    /// Boyutu değiştirir ve farkı üstlere yansıtır.
+    func setSize(_ newSize: Int64) {
+        let delta = newSize - size
+        size = newSize
+        guard delta != 0 else { return }
         var p = parent
         while let node = p {
             node.size += delta
             node.children.sort { $0.size > $1.size }
             p = node.parent
+        }
+    }
+
+    /// D-171: Artımlı taramanın yer tutucularını ağaçtaki eski düğümlerle değiştirir (alt ağaçları korunur).
+    func adopt(_ kept: [String: DiskNode]) {
+        children = children.map { child in
+            guard child.isStub else { return child }
+            if let old = kept[child.name] { return old }
+            child.isStub = false
+            child.isTruncated = true
+            return child
         }
     }
 
@@ -63,7 +98,8 @@ final class DiskNode: Identifiable, @unchecked Sendable {
         guard !nodes.isEmpty else { return }
         let box = Unmanaged.passRetained(NodeBox(nodes))
         nodes = []
-        DispatchQueue.global(qos: .background).async { box.release() }
+        // .background değil: makine yüklüyken o kuyruk hiç sıra bulamıyor, silinecek ağaçlar birikiyordu (D-171).
+        DispatchQueue.global(qos: .utility).async { box.release() }
     }
 
     private final class NodeBox: @unchecked Sendable {
@@ -102,6 +138,8 @@ final class ScanProgress: @unchecked Sendable {
 
 enum DiskScanner {
     static let keep = 30
+    /// D-171: Tarama kökünün altında alt öğeleri saklanan katman sayısı (grafik 3 katman çizer).
+    static let storeLevels = 6
     /// Bu derinliğe kadar alt klasörler paralel taranır.
     private static let parallelDepth = 2
     private static let packageExtensions: Set<String> = [
@@ -110,9 +148,13 @@ enum DiskScanner {
         "numbers", "key", "playground", "xcodeproj", "xcworkspace", "sparsebundle", "dmgpart", "lpdf", "imovielibrary",
     ]
 
-    static func scan(_ root: URL, progress: ScanProgress) -> DiskNode {
+    /// - Parameters:
+    ///   - levels: Kökün altında saklanacak katman sayısı; 0 ise yalnız toplam boyut hesaplanır.
+    ///   - known: Kökün doğrudan alt klasörlerinden yeniden taranmayacak olanlar (ad → bilinen boyut). FSEvents
+    ///     değişen klasörü bildirir; alt klasörlerin kendi değişiklikleri ayrı bildirildiği için baştan taranmaz.
+    static func scan(_ root: URL, progress: ScanProgress, levels: Int = storeLevels, known: [String: Int64] = [:]) -> DiskNode {
         let name = root.lastPathComponent.isEmpty ? root.path : root.lastPathComponent
-        return scanDirectory(root.path, name: name, depth: 0, progress: progress, storeChildren: true)
+        return scanDirectory(root.path, name: name, depth: 0, progress: progress, levels: levels, known: known)
     }
 
     // MARK: Hızlı klasör okuma
@@ -166,13 +208,15 @@ enum DiskScanner {
 
     // MARK: Ağaç
 
-    private static func scanDirectory(_ path: String, name: String, depth: Int, progress: ScanProgress, storeChildren: Bool) -> DiskNode {
+    private static func scanDirectory(_ path: String, name: String, depth: Int, progress: ScanProgress, levels: Int,
+                                      known: [String: Int64] = [:]) -> DiskNode {
         let url = URL(fileURLWithPath: path, isDirectory: true)
+        let store = levels > 0
         if depth < 3 { progress.set(current: path) }
         guard !progress.isCancelled, let entries = listDirectory(path) else {
             return DiskNode(name: name, url: url, isDirectory: true)
         }
-        var files: [DiskNode] = []
+        var files: [(name: String, size: Int64)] = []
         var dirs: [(String, String, Bool)] = []   // (yol, ad, paket mi)
         var fileCount = 0
         var fileBytes: Int64 = 0
@@ -183,45 +227,59 @@ enum DiskScanner {
             } else {
                 fileCount += 1
                 fileBytes += e.size
-                if storeChildren {
-                    files.append(DiskNode(name: e.name, url: url.appendingPathComponent(e.name), isDirectory: false, size: e.size))
-                }
+                if store { files.append((e.name, e.size)) }
             }
         }
         progress.add(files: fileCount, bytes: fileBytes)
 
-        var dirNodes = [DiskNode?](repeating: nil, count: dirs.count)
-        let work = { (i: Int) in
-            let (p, n, isPackage) = dirs[i]
-            let child = scanDirectory(p, name: n, depth: depth + 1, progress: progress, storeChildren: storeChildren && !isPackage)
+        let dirList = dirs
+        let scanChild: @Sendable (Int) -> DiskNode = { i in
+            let (p, n, isPackage) = dirList[i]
+            if let size = known[n] {
+                let stub = DiskNode(name: n, url: URL(fileURLWithPath: p, isDirectory: true), isDirectory: true, size: size)
+                stub.isStub = true
+                return stub
+            }
+            let childLevels = isPackage ? 0 : max(levels - 1, 0)
+            let child = scanDirectory(p, name: n, depth: depth + 1, progress: progress, levels: childLevels)
+            child.isPackage = isPackage
             if isPackage { child.children = [] }
-            dirNodes[i] = child
+            if store, !isPackage, childLevels == 0, child.size > 0 { child.isTruncated = true }
+            return child
         }
+        var dirNodes = [DiskNode?](repeating: nil, count: dirs.count)
         if depth < parallelDepth, dirs.count > 1 {
             // Paralel: her indeks yalnız kendi yuvasına yazar.
             dirNodes.withUnsafeMutableBufferPointer { slots in
                 nonisolated(unsafe) let slots = slots
-                DispatchQueue.concurrentPerform(iterations: dirs.count) { i in
-                    let (p, n, isPackage) = dirs[i]
-                    let child = scanDirectory(p, name: n, depth: depth + 1, progress: progress, storeChildren: storeChildren && !isPackage)
-                    if isPackage { child.children = [] }
-                    slots[i] = child
-                }
+                DispatchQueue.concurrentPerform(iterations: dirs.count) { i in slots[i] = scanChild(i) }
             }
         } else {
-            for i in dirs.indices { work(i) }
+            for i in dirs.indices { dirNodes[i] = scanChild(i) }
         }
 
         let subdirs = dirNodes.compactMap { $0 }
         let total = fileBytes + subdirs.reduce(0) { $0 + $1.size }
-        guard storeChildren else { return DiskNode(name: name, url: url, isDirectory: true, size: total) }
-        var children = files + subdirs
+        guard store else { return DiskNode(name: name, url: url, isDirectory: true, size: total) }
+        // D-171: Düğüm yalnız listeye girebilecek dosyalar için oluşturulur (en büyük `keep` tanesi); eskiden her
+        // dosya için bir düğüm + URL oluşturulup çoğu hemen atılıyordu.
+        files.sort { $0.size > $1.size }
+        let droppedFiles = files.dropFirst(keep)
+        var children = files.prefix(keep).map {
+            DiskNode(name: $0.name, url: url.appendingPathComponent($0.name), isDirectory: false, size: $0.size)
+        } + subdirs
         children.sort { $0.size > $1.size }
+        var restCount = droppedFiles.count
+        var restSize = droppedFiles.reduce(Int64(0)) { $0 + $1.size }
         if children.count > keep {
             let rest = children[keep...]
-            let other = DiskNode(name: String(localized: "Diğer (\(rest.count) öğe)"), url: nil, isDirectory: false, isOther: true,
-                                 size: rest.reduce(0) { $0 + $1.size })
-            children = Array(children.prefix(keep)) + [other]
+            restCount += rest.count
+            restSize += rest.reduce(0) { $0 + $1.size }
+            children = Array(children.prefix(keep))
+        }
+        if restCount > 0 {
+            children.append(DiskNode(name: String(localized: "Diğer (\(restCount) öğe)"), url: nil, isDirectory: false, isOther: true,
+                                     size: restSize))
         }
         return DiskNode(name: name, url: url, isDirectory: true, size: total, children: children.filter { $0.size > 0 })
     }

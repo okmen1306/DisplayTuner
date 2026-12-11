@@ -30,7 +30,10 @@ struct MainWindowView: View {
             }
         }
         .environment(\.colorPanel, state.colorPanel)
-        .onChange(of: state.selection) { state.colorPanel.close() }
+        .onChange(of: state.selection) {
+            state.colorPanel.close()
+            services.disk.setActive(state.selection == .disk)   // D-171
+        }
     }
 
     private var split: some View {
