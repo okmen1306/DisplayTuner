@@ -26,6 +26,16 @@ struct KeyboardPage: View {
                            symbol: "keyboard.fill", tint: .orange, connected: keyboard != nil)
                     .heroRow()
             }
+            // D-172: "< >" tuşu düzeltmesi; izin gerektirmez, sadece bu klavyeye uygulanır.
+            Section {
+                Toggle(isOn: Binding(get: { services.keyFix.isEnabled }, set: { services.keyFix.isEnabled = $0 })) {
+                    Label("< > tuşunu düzelt", systemImage: "chevron.left.forwardslash.chevron.right")
+                }
+            } header: {
+                Text("Tuşlar")
+            } footer: {
+                Text("Açıkken bu klavyede < > tuşu < ve > yazar, 1'in solundaki tuş \" yazar. Mac'in kendi klavyesi etkilenmez.")
+            }
             if keyboard == nil {
                 Section {
                     Label("Klavyeye erişmek için Giriş İzleme izni gerekiyor.", systemImage: "lock.fill")

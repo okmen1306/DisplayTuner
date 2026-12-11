@@ -50,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         services.eyeComfort.start()
         services.systemEQ.start()
         services.newFile.start()
+        services.keyFix.start()
         services.bluetoothBattery.start { [services] in
             let output = services.systemEQ.output
             return (output?.isBluetooth == true, output?.name)

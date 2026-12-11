@@ -26,6 +26,7 @@ final class AppServices {
     let finderTweaks = FinderTweaks()
     let newFile = NewFileService()
     let disk = DiskModel()
+    let keyFix = KeyboardKeyFix()
 
     init(devices: DeviceRegistry, batteries: BatteryMonitor, notifier: Notifier, profiles: ProfileStore) {
         self.devices = devices

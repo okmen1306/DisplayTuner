@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "tr",
   "strings" : {
-    "" : {
-
-    },
+    "" : {},
     "—" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3713,6 +3711,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Custom schedule"
+          }
+        }
+      }
+    },
+    "< > tuşunu düzelt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fix the < > key"
+          }
+        }
+      }
+    },
+    "Tuşlar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keys"
+          }
+        }
+      }
+    },
+    "Açıkken bu klavyede < > tuşu < ve > yazar, 1'in solundaki tuş \" yazar. Mac'in kendi klavyesi etkilenmez." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, the < > key on this keyboard types < and >, and the key left of 1 types \". The Mac's own keyboard is not affected."
           }
         }
       }
