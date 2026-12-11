@@ -12,7 +12,7 @@ import os
 @MainActor
 @Observable
 final class NewFileService {
-    static let extensionID = "com.muhammed.DisplayTuner.FinderExtension"
+    nonisolated static let extensionID = "com.muhammed.DisplayTuner.FinderExtension"
     private static let notification = Notification.Name("com.muhammed.DisplayTuner.newTextDocument")
     private let logger = Logger(subsystem: "com.muhammed.DisplayTuner", category: "NewFile")
 
@@ -24,6 +24,27 @@ final class NewFileService {
             MainActor.assumeIsolated { self?.createTextDocument(in: URL(fileURLWithPath: path)) }
         }
         refreshState()
+        removeDuplicateExtension()
+    }
+
+    /// D-173: Güncellemeden sonra eklentinin iki kopyası birden çalışabiliyordu (kurulumda aynı saniyede iki süreç);
+    /// Finder ikisinden de menü aldığı için sağ tıkta iki "Yeni Metin Belgesi" çıkıyordu. Açılışta bir kez kontrol
+    /// edilir: birden fazla kopya varsa hepsi kapatılır ve eklenti yeniden yüklenir, Finder tek kopya açar.
+    private func removeDuplicateExtension() {
+        let logger = logger
+        Task.detached(priority: .utility) {
+            try? await Task.sleep(for: .seconds(8))
+            let binary = "DisplayTunerFinder.appex/Contents/MacOS/DisplayTunerFinder"
+            let count = Self.run("/usr/bin/pgrep", ["-f", binary]).split(separator: "\n").count
+            guard count > 1 else { return }
+            logger.info("Finder eklentisinin \(count) kopyası çalışıyordu; tek kopyaya indiriliyor")
+            Self.run("/usr/bin/pkill", ["-f", binary])
+            guard Self.pluginkit(["-m", "-i", Self.extensionID]).trimmingCharacters(in: .whitespaces).hasPrefix("+") else { return }
+            try? await Task.sleep(for: .seconds(1))
+            Self.pluginkit(["-e", "ignore", "-i", Self.extensionID])
+            try? await Task.sleep(for: .seconds(2))
+            Self.pluginkit(["-e", "use", "-i", Self.extensionID])
+        }
     }
 
     /// "Adsız.txt", "Adsız 2.txt"… oluşturur ve Finder'da seçer.
@@ -65,9 +86,14 @@ final class NewFileService {
     }
 
     @discardableResult
-    private static func pluginkit(_ args: [String]) -> String {
+    private nonisolated static func pluginkit(_ args: [String]) -> String {
+        run("/usr/bin/pluginkit", args)
+    }
+
+    @discardableResult
+    private nonisolated static func run(_ tool: String, _ args: [String]) -> String {
         let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/bin/pluginkit")
+        p.executableURL = URL(fileURLWithPath: tool)
         p.arguments = args
         let pipe = Pipe()
         p.standardOutput = pipe

@@ -9,6 +9,8 @@ xcodebuild -project DisplayTuner.xcodeproj -scheme DisplayTuner -configuration R
   -derivedDataPath "$BUILD_DIR" build | grep -E 'error:|BUILD (SUCCEEDED|FAILED)'
 
 pkill -f 'DisplayTuner.app/Contents/MacOS/DisplayTuner' || true
+# D-173: Eski Finder eklentisi süreci de kapatılır; yoksa güncellemeden sonra iki kopya çalışıp menü iki kez çıkıyordu.
+pkill -f 'DisplayTunerFinder.appex/Contents/MacOS/DisplayTunerFinder' || true
 sleep 1
 rsync -a --delete "$BUILD_DIR/Build/Products/Release/DisplayTuner.app/" /Applications/DisplayTuner.app/
 
