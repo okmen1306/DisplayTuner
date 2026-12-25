@@ -62,7 +62,8 @@ struct MainWindowView: View {
         switch item {
         case .display: DisplayPage(services: services)
         case .mouse: MousePage(reverser: services.scrollReverser, pointer: services.pointer, cursor: services.cursor,
-                               appearance: services.cursorAppearance, buttons: services.mouseButtons)
+                               appearance: services.cursorAppearance, buttons: services.mouseButtons,
+                               dockClick: services.dockClick)
         case .devices: ConnectedDevicesPage(services: services) { state.selection = $0 }
         case .headset: HeadsetPage(services: services)
         case .mouseDevice: MouseDevicePage(services: services) { state.selection = .mouse }

@@ -15,6 +15,7 @@ struct MousePage: View {
     let cursor: CursorService
     let appearance: CursorAppearance
     let buttons: MouseButtonMapper
+    let dockClick: DockClickMinimizer
     @State private var trusted = ScrollReverser.hasAccessibility
     @State private var linearMouseRunning = false
 
@@ -52,6 +53,14 @@ struct MousePage: View {
                 Text("Mouse tuşları")
             } footer: {
                 Text("Windows'taki gibi: arka tuş Geri, ön tuş İleri (Safari, Chrome, Finder, Xcode…). Orta tuşa Mission Control gibi trackpad hareketleri atanabilir. Ters kaydırmayla aynı izni kullanır.")
+            }
+
+            Section {
+                Toggle("Dock simgesine tıklayınca küçült", isOn: Binding(get: { dockClick.isEnabled }, set: { dockClick.isEnabled = $0 }))
+            } header: {
+                Text("Dock")
+            } footer: {
+                Text("Açık olan uygulamanın Dock simgesine tıklayınca pencereleri küçülür, tekrar tıklayınca geri gelir.")
             }
 
             Section("İmleç") {

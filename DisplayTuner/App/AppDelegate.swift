@@ -47,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         automation.startMicMonitor()
         services.scrollReverser.startIfEnabled()
         services.mouseButtons.startIfEnabled()
+        services.dockClick.startIfEnabled()
         services.eyeComfort.start()
         services.systemEQ.start()
         services.newFile.start()

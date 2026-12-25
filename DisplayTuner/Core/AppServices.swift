@@ -20,6 +20,7 @@ final class AppServices {
     let cursorAppearance = CursorAppearance()
     let eq = HeadsetEQStore()
     let mouseButtons = MouseButtonMapper()
+    let dockClick = DockClickMinimizer()
     let eyeComfort: EyeComfort
     let systemEQ = SystemEQ()
     let bluetoothBattery = BluetoothBattery()

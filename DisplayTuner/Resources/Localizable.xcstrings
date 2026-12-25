@@ -3744,6 +3744,36 @@
           }
         }
       }
+    },
+    "Dock simgesine tıklayınca küçült" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click Dock icon to minimize"
+          }
+        }
+      }
+    },
+    "Açık olan uygulamanın Dock simgesine tıklayınca pencereleri küçülür, tekrar tıklayınca geri gelir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clicking the Dock icon of the active app minimizes its windows; clicking again brings them back."
+          }
+        }
+      }
+    },
+    "Dock" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
